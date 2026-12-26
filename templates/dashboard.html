@@ -185,6 +185,65 @@
     border-radius: 8px;
     cursor: pointer;
 }
+.timer-section {
+    background: #101a2d;
+    margin-top: 25px;
+    padding: 25px;
+    border-radius: 15px;
+    border: 1px solid #1e3a5f;
+    text-align: center;
+}
+
+.timer-section h2 {
+    color: #60a5fa;
+    margin-bottom: 20px;
+}
+
+#timer {
+    font-size: 50px;
+    color: #60a5fa;
+    margin-bottom: 20px;
+}
+
+.timer-section button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    margin: 5px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.calendar-section {
+    background: #101a2d;
+    margin-top: 25px;
+    padding: 25px;
+    border-radius: 15px;
+    border: 1px solid #1e3a5f;
+}
+
+.calendar-section h2 {
+    color: #60a5fa;
+    margin-bottom: 20px;
+}
+
+.calendar-section input {
+    padding: 12px;
+    margin: 8px 5px 8px 0;
+    background: #080d19;
+    color: white;
+    border: 1px solid #334155;
+    border-radius: 8px;
+}
+
+.calendar-section button {
+    padding: 12px 18px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
     </style>
 </head>
 <body>
@@ -264,6 +323,35 @@
 
     <ul id="goalList"></ul>
 </div>
+<div class="timer-section">
+    <h2>Study Timer ⏱</h2>
+
+    <select id="studyDuration" onchange="changeDuration()">
+    <option value="25">25 Minutes</option>
+    <option value="30">30 Minutes</option>
+    <option value="45">45 Minutes</option>
+    <option value="60">60 Minutes</option>
+</select>
+
+<h1 id="timer">25:00</h1>
+
+    <button onclick="startTimer()">Start</button>
+    <button onclick="pauseTimer()">Pause</button>
+    <button onclick="resetTimer()">Reset</button>
+</div>
+<div class="calendar-section">
+    <h2>My Study Calendar 📅</h2>
+
+    <label>Select an important date:</label>
+    <input type="date" id="eventDate">
+
+    <input type="text" id="eventName"
+        placeholder="Enter exam or study event">
+
+    <button onclick="addEvent()">Add Event</button>
+
+    <ul id="eventList"></ul>
+</div>
     </div>
 <script>
 function addTask() {
@@ -330,6 +418,114 @@ function addGoal() {
 
     input.value = "";
 }
+let timeLeft = 25 * 60;
+let timerInterval = null;
+function changeDuration() {
+    pauseTimer();
+
+    let duration = document.getElementById("studyDuration").value;
+
+    timeLeft = Number(duration) * 60;
+
+    updateTimer();
+}
+function updateTimer() {
+    let minutes = Math.floor(timeLeft / 60);
+    let seconds = timeLeft % 60;
+
+    document.getElementById("timer").textContent =
+        String(minutes).padStart(2, "0") + ":" +
+        String(seconds).padStart(2, "0");
+}
+
+function startTimer() {
+    if (timerInterval !== null) return;
+
+    timerInterval = setInterval(function() {
+        if (timeLeft > 0) {
+            timeLeft--;
+            updateTimer();
+        } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            alert("Study session completed!");
+        }
+    }, 1000);
+}
+
+function pauseTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+}
+
+function resetTimer() {
+    pauseTimer();
+    timeLeft = 25 * 60;
+    updateTimer();
+}
+
+updateTimer();
+function addCalendarEvent() {
+    alert("Calendar function is working!");
+    let date = document.getElementById("calendarDate").value;
+    let event = document.getElementById("calendarEvent").value;
+
+    if (date === "" || event === "") {
+        alert("Please enter date and event!");
+        return;
+    }
+
+    let eventList = document.getElementById("calendarEvents");
+
+    let newEvent = document.createElement("p");
+    newEvent.innerHTML = "📅 " + date + " - " + event;
+
+    eventList.appendChild(newEvent);
+    localStorage.setItem("calendarEvents", eventList.innerHTML);
+
+    document.getElementById("calendarDate").value = "";
+    document.getElementById("calendarEvent").value = "";
+}
+
+function addEvent() {
+    const date = document.getElementById("eventDate").value;
+    const event = document.getElementById("eventName").value;
+
+    if (!date || !event) {
+        alert("Please enter date and event!");
+        return;
+    }
+
+    const list = document.getElementById("eventList");
+    const item = document.createElement("li");
+
+    item.textContent = date + " - " + event;
+    list.appendChild(item);
+
+    document.getElementById("eventDate").value = "";
+    document.getElementById("eventName").value = "";
+}window.onload = function() {
+    let savedEvents = localStorage.getItem("calendarEvents");
+
+    if (savedEvents) {
+        document.getElementById("calendarEvents").innerHTML = savedEvents;
+    }
+};
 </script>
+<!-- Calendar Section -->
+<div class="calendar-section">
+    <h2>📅 My Calendar</h2>
+
+    <input type="date" id="calendarDate">
+
+    <input type="text" id="calendarEvent"
+        placeholder="Enter your event">
+
+    <button type="button" onclick="addCalendarEvent()">
+        Add Event
+    </button>
+
+    <div id="calendarEvents"></div>
+</div>
 </body>
 </html>
