@@ -353,6 +353,21 @@
     <ul id="eventList"></ul>
 </div>
     </div>
+<!-- Calendar Section -->
+<div class="calendar-section">
+    <h2>📅 My Calendar</h2>
+
+    <input type="date" id="calendarDate">
+
+    <input type="text" id="calendarEvent"
+        placeholder="Enter your event">
+
+    <button type="button" onclick="addCalendarEvent()">
+        Add Event
+    </button>
+
+    <div id="calendarEvents"></div>
+</div>
 <script>
 function addTask() {
     let input = document.getElementById("taskInput");
@@ -511,21 +526,11 @@ function addEvent() {
         document.getElementById("calendarEvents").innerHTML = savedEvents;
     }
 };
+let savedEvents = localStorage.getItem("calendarEvents");
+
+if (savedEvents) {
+    document.getElementById("calendarEvents").innerHTML = savedEvents;
+}
 </script>
-<!-- Calendar Section -->
-<div class="calendar-section">
-    <h2>📅 My Calendar</h2>
-
-    <input type="date" id="calendarDate">
-
-    <input type="text" id="calendarEvent"
-        placeholder="Enter your event">
-
-    <button type="button" onclick="addCalendarEvent()">
-        Add Event
-    </button>
-
-    <div id="calendarEvents"></div>
-</div>
 </body>
 </html>
